@@ -1,0 +1,457 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Galo Manager</title>
+<style>
+:root{--bg:#101216;--panel:#1c2028;--gold:#f2c230;--muted:#aeb5c2;--green:#16834a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:white;font-family:Arial,sans-serif}
+header{background:#08090c;padding:18px;text-align:center;border-bottom:3px solid var(--gold)}
+header h1{margin:0;color:var(--gold);font-size:27px}
+header p{margin:5px 0 0;color:#bbb;font-size:12px}
+nav{display:flex;gap:7px;padding:10px;overflow-x:auto;background:#151820;position:sticky;top:0;z-index:5}
+nav button{white-space:nowrap;background:#292e38;color:white;border:0;border-radius:8px;padding:11px;font-weight:bold}
+nav button.active{background:var(--gold);color:#111}
+main{padding:12px;max-width:1000px;margin:auto}
+section{display:none}
+section.active{display:block}
+.card{background:var(--panel);padding:15px;border-radius:12px;margin-bottom:12px;border:1px solid #303642}
+h2{color:var(--gold);margin:5px 0 14px}
+h3{margin:5px 0 10px}
+button{cursor:pointer}
+.action{background:var(--gold);color:#111;border:0;padding:11px 14px;border-radius:8px;font-weight:bold;margin:4px 2px}
+.secondary{background:#343b48;color:white;border:0;padding:10px;border-radius:8px;margin:3px}
+input,select{background:#10141b;color:white;border:1px solid #424b5b;padding:11px;border-radius:8px;width:100%;margin:5px 0}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.stat{background:#292f3a;padding:12px;border-radius:9px;text-align:center}
+.stat strong{display:block;color:var(--gold);font-size:21px;margin-top:5px}
+.player{display:flex;align-items:center;gap:10px;padding:9px;border-bottom:1px solid #343a44}
+.avatar{width:43px;height:43px;border-radius:50%;background:#343b49;display:grid;place-items:center;font-weight:bold;color:var(--gold)}
+.player-info{flex:1}
+.player small{color:var(--muted)}
+.rating{color:var(--gold);font-weight:bold}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th,td{padding:9px 4px;text-align:center;border-bottom:1px solid #343a44}
+th{color:var(--gold)}
+td:nth-child(2),th:nth-child(2){text-align:left}
+.table-wrap{overflow-x:auto}
+#campo{height:390px;position:relative;overflow:hidden;border:3px solid white;border-radius:8px;background:repeating-linear-gradient(0deg,#167b43 0px,#167b43 48px,#197f46 48px,#197f46 96px)}
+.linha-meio{position:absolute;left:0;right:0;top:50%;border-top:2px solid #ffffffa0}
+.circulo-meio{position:absolute;width:95px;height:95px;border:2px solid #ffffffa0;border-radius:50%;left:50%;top:50%;transform:translate(-50%,-50%)}
+.area{position:absolute;width:45%;height:55px;border:2px solid #ffffffa0;left:27.5%}
+.area.top{top:0;border-top:0}.area.bottom{bottom:0;border-bottom:0}
+.jogador{position:absolute;width:25px;height:25px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:bold;border:2px solid white;z-index:2;transition:all .6s}
+.casa{background:#111;color:white}.fora{background:#e8c22c;color:#111}
+.bola{position:absolute;width:12px;height:12px;border-radius:50%;background:white;border:2px solid black;z-index:3;transition:all .5s}
+#placar{display:flex;justify-content:space-around;align-items:center;text-align:center;font-size:20px;font-weight:bold;padding:12px}
+#placar strong{font-size:30px;color:var(--gold)}
+#eventos{height:115px;overflow:auto;font-size:13px;color:#ddd}
+.progress{height:8px;background:#343b48;border-radius:10px;overflow:hidden}
+.progress span{display:block;height:100%;background:var(--gold);width:0}
+@media(min-width:650px){.stats{grid-template-columns:repeat(4,1fr)}}
+</style>
+</head>
+<body>
+<header>
+<h1>⚫ GALO MANAGER ⚪</h1>
+<p>SEJA O PRESIDENTE E COMANDE O ATLÉTICO-MG</p>
+</header>
+
+<nav id="menu">
+<button class="active" onclick="abrir('inicio',this)">🏠 Início</button>
+<button onclick="abrir('elenco',this)">👥 Elenco</button>
+<button onclick="abrir('mercado',this)">💰 Mercado</button>
+<button onclick="abrir('partidas',this)">⚽ Partidas</button>
+<button onclick="abrir('tabela',this)">🏆 Brasileirão</button>
+<button onclick="abrir('competicoes',this)">🌎 Competições</button>
+<button onclick="abrir('config',this)">⚙️ Configurações</button>
+</nav>
+
+<main>
+<section id="inicio" class="active">
+<div class="card">
+<h2>🏟️ Atlético Mineiro</h2>
+<p>Temporada: <strong id="temporada">2013</strong></p>
+<p>Presidente: Você</p>
+<div class="stats">
+<div class="stat">Orçamento<strong id="orcamento">R$ 30 mi</strong></div>
+<div class="stat">Reputação<strong>★★★★★</strong></div>
+<div class="stat">Jogadores<strong id="totalJogadores">11</strong></div>
+<div class="stat">Partidas<strong id="totalPartidas">0</strong></div>
+</div>
+</div>
+<div class="card">
+<h3>📋 Central do clube</h3>
+<p id="noticia">A temporada começou! Prepare o Galo para conquistar títulos.</p>
+<button class="action" onclick="abrir('partidas')">Jogar próxima partida</button>
+<button class="secondary" onclick="abrir('elenco')">Ver elenco</button>
+</div>
+<div class="card">
+<h3>🎯 Objetivos da temporada</h3>
+<p>🏆 Disputar o Campeonato Brasileiro</p>
+<p>🏆 Buscar o título da Copa do Brasil</p>
+<p>🌎 Conquistar a Libertadores</p>
+<p>⭐ Preparar o elenco para o Mundial de Clubes</p>
+</div>
+</section>
+
+<section id="elenco">
+<div class="card">
+<h2>👥 Elenco do Atlético</h2>
+<div id="listaElenco"></div>
+</div>
+</section>
+
+<section id="mercado">
+<div class="card">
+<h2>💰 Mercado de transferências</h2>
+<p>Pesquise jogadores para contratar. Os valores são fictícios para a carreira.</p>
+<input id="buscaJogador" placeholder="Digite o nome do jogador">
+<button class="action" onclick="pesquisarJogador()">Pesquisar</button>
+<div id="resultadoMercado"></div>
+</div>
+<div class="card">
+<h3>💵 Orçamento disponível</h3>
+<strong id="orcamentoMercado">R$ 30 mi</strong>
+</div>
+</section>
+
+<section id="partidas">
+<div class="card">
+<h2>⚽ Central de partidas</h2>
+<p>Escolha o adversário para iniciar a partida.</p>
+<input id="adversario" placeholder="Ex.: Cruzeiro, Flamengo, Santos...">
+<button class="action" onclick="iniciarPartida()">Iniciar partida</button>
+</div>
+<div class="card" id="painelPartida" style="display:none">
+<div id="placar">
+<div>⚫ ATLÉTICO-MG</div>
+<strong id="gols">0 × 0</strong>
+<div id="nomeAdversario">ADVERSÁRIO</div>
+</div>
+<p style="text-align:center">Minuto: <strong id="minuto">0'</strong></p>
+<div class="progress"><span id="barraTempo"></span></div>
+<div id="campo">
+<div class="linha-meio"></div><div class="circulo-meio"></div>
+<div class="area top"></div><div class="area bottom"></div>
+<div id="jogadoresCampo"></div>
+<div class="bola" id="bola" style="left:50%;top:50%"></div>
+</div>
+<div class="stats" style="margin-top:12px">
+<div class="stat">Posse de bola<strong id="posse">50%</strong></div>
+<div class="stat">Finalizações<strong id="finalizacoes">0</strong></div>
+<div class="stat">No gol<strong id="noGol">0</strong></div>
+<div class="stat">Escanteios<strong id="escanteios">0</strong></div>
+</div>
+<h3 style="margin-top:15px">📣 Narração da partida</h3>
+<div id="eventos"></div>
+<button class="action" id="pausar" onclick="pausarPartida()">Pausar</button>
+<button class="secondary" onclick="encerrarPartida()">Encerrar partida</button>
+</div>
+</section>
+
+<section id="tabela">
+<div class="card">
+<h2>🏆 Campeonato Brasileiro 2013</h2>
+<p>A classificação é atualizada automaticamente quando as partidas terminam.</p>
+<div class="table-wrap">
+<table>
+<thead><tr><th>#</th><th>Clube</th><th>PTS</th><th>J</th><th>V</th><th>E</th><th>D</th><th>SG</th></tr></thead>
+<tbody id="corpoTabela"></tbody>
+</table>
+</div>
+</div>
+</section>
+
+<section id="competicoes">
+<div class="card">
+<h2>🏆 Competições</h2>
+<div class="player"><div class="avatar">BR</div><div class="player-info"><strong>Campeonato Brasileiro</strong><br><small>Disputa por pontos corridos</small></div><span>2013</span></div>
+<div class="player"><div class="avatar">CB</div><div class="player-info"><strong>Copa do Brasil</strong><br><small>Competição eliminatória</small></div><span>2013</span></div>
+<div class="player"><div class="avatar">LIB</div><div class="player-info"><strong>Libertadores</strong><br><small>Competição continental</small></div><span>2013</span></div>
+<div class="player"><div class="avatar">SUL</div><div class="player-info"><strong>Sul-Americana</strong><br><small>Competição continental</small></div><span>2013</span></div>
+<div class="player"><div class="avatar">MUN</div><div class="player-info"><strong>Mundial de Clubes</strong><br><small>Objetivo internacional</small></div><span>2013</span></div>
+<div class="player"><div class="avatar">AM</div><div class="player-info"><strong>Amistosos internacionais</strong><br><small>Preparação do elenco</small></div><span>2013</span></div>
+</div>
+</section>
+
+<section id="config">
+<div class="card">
+<h2>⚙️ Configurações</h2>
+<h3>Dificuldade</h3>
+<select id="dificuldade">
+<option>Fácil</option><option selected>Normal</option><option>Difícil</option><option>Lenda</option>
+</select>
+<h3>Temporada</h3>
+<p>Você pode continuar sua carreira por várias temporadas.</p>
+<button class="action" onclick="novaTemporada()">Avançar para próxima temporada</button>
+</div>
+<div class="card">
+<h3>💾 Dados da carreira</h3>
+<p>A carreira fica salva neste navegador.</p>
+<button class="secondary" onclick="salvar()">Salvar agora</button>
+<button class="secondary" onclick="reiniciar()">Reiniciar carreira</button>
+</div>
+</section>
+</main>
+
+<script>
+const clubes=[
+"Atlético-MG","Cruzeiro","Corinthians","Flamengo","Fluminense",
+"Botafogo","Grêmio","Internacional","São Paulo","Santos",
+"Palmeiras","Vasco","Bahia","Vitória","Coritiba",
+"Atlético-PR","Goiás","Portuguesa","Náutico","Ponte Preta"
+];
+
+const elencoInicial=[
+["Victor","GOL",84],["Marcos Rocha","LD",78],["Réver","ZAG",84],
+["Leonardo Silva","ZAG",82],["Júnior César","LE",76],
+["Pierre","VOL",78],["Josué","VOL",78],["Ronaldinho Gaúcho","MEI",91],
+["Diego Tardelli","ATA",86],["Jô","ATA",83],["Bernard","PE",82]
+];
+
+let carreira={
+temporada:2013,orcamento:30,partidas:0,
+elenco:elencoInicial.map(p=>({nome:p[0],pos:p[1],nota:p[2]})),
+tabela:clubes.map(nome=>({nome,pts:0,j:0,v:0,e:0,d:0,gp:0,gc:0}))
+};
+
+let partida=null;
+let intervalo=null;
+let pausada=false;
+
+function salvar(){
+localStorage.setItem("galoManagerCompleto",JSON.stringify(carreira));
+atualizarTela();
+}
+
+function carregar(){
+let salvo=localStorage.getItem("galoManagerCompleto");
+if(salvo){
+try{carreira=JSON.parse(salvo)}catch(e){}
+}
+atualizarTela();
+}
+
+function abrir(id,botao){
+document.querySelectorAll("main section").forEach(s=>s.classList.remove("active"));
+document.getElementById(id).classList.add("active");
+document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+if(botao)botao.classList.add("active");
+}
+
+function atualizarTela(){
+document.getElementById("temporada").textContent=carreira.temporada;
+document.getElementById("orcamento").textContent="R$ "+carreira.orcamento.toFixed(1)+" mi";
+document.getElementById("orcamentoMercado").textContent="R$ "+carreira.orcamento.toFixed(1)+" mi";
+document.getElementById("totalJogadores").textContent=carreira.elenco.length;
+document.getElementById("totalPartidas").textContent=carreira.partidas;
+mostrarElenco();
+mostrarTabela();
+}
+
+function mostrarElenco(){
+let area=document.getElementById("listaElenco");
+area.innerHTML="";
+carreira.elenco.forEach((p,i)=>{
+let div=document.createElement("div");
+div.className="player";
+div.innerHTML=`<div class="avatar">${p.pos}</div>
+<div class="player-info"><strong>${p.nome}</strong><br><small>${p.pos}</small></div>
+<div class="rating">${p.nota}</div>`;
+area.appendChild(div);
+});
+}
+
+function pesquisarJogador(){
+let nome=document.getElementById("buscaJogador").value.trim();
+if(!nome){alert("Digite o nome de um jogador.");return}
+let valor=+(Math.random()*8+2).toFixed(1);
+let nota=Math.floor(Math.random()*17+70);
+let posicoes=["ATA","MEI","VOL","ZAG","LE","LD","GOL"];
+let pos=posicoes[Math.floor(Math.random()*posicoes.length)];
+let box=document.getElementById("resultadoMercado");
+box.innerHTML=`<div class="player">
+<div class="avatar">${pos}</div>
+<div class="player-info"><strong>${nome}</strong><br><small>${pos} • Overall ${nota}</small><br><small>Valor: R$ ${valor.toFixed(1)} milhões</small></div>
+<button class="action" onclick="contratar('${nome.replace(/'/g,"")}','${pos}',${nota},${valor})">Contratar</button>
+</div>`;
+}
+
+function contratar(nome,pos,nota,valor){
+if(carreira.orcamento<valor){alert("Orçamento insuficiente!");return}
+if(carreira.elenco.some(p=>p.nome.toLowerCase()===nome.toLowerCase())){alert("Esse jogador já está no elenco.");return}
+carreira.orcamento-=valor;
+carreira.elenco.push({nome,pos,nota});
+salvar();
+alert(nome+" foi contratado!");
+document.getElementById("resultadoMercado").innerHTML="";
+}
+
+function mostrarTabela(){
+let ordenada=[...carreira.tabela].sort((a,b)=>
+b.pts-a.pts || (b.gp-b.gc)-(a.gp-a.gc) || b.gp-a.gp);
+document.getElementById("corpoTabela").innerHTML=ordenada.map((t,i)=>
+`<tr><td>${i+1}</td><td>${t.nome}</td><td><strong>${t.pts}</strong></td><td>${t.j}</td><td>${t.v}</td><td>${t.e}</td><td>${t.d}</td><td>${t.gp-t.gc}</td></tr>`
+).join("");
+}
+
+function atualizarTabela(time1,time2,g1,g2){
+let a=carreira.tabela.find(t=>t.nome.toLowerCase()===time1.toLowerCase());
+let b=carreira.tabela.find(t=>t.nome.toLowerCase()===time2.toLowerCase());
+if(!a||!b)return;
+a.j++;b.j++;
+a.gp+=g1;a.gc+=g2;b.gp+=g2;b.gc+=g1;
+if(g1>g2){a.v++;a.pts+=3;b.d++}
+else if(g2>g1){b.v++;b.pts+=3;a.d++}
+else{a.e++;b.e++;a.pts++;b.pts++}
+}
+
+const nomesAdversarios=()=>clubes.filter(c=>c!=="Atlético-MG");
+
+function iniciarPartida(){
+let adversario=document.getElementById("adversario").value.trim();
+if(!adversario){alert("Digite o nome do adversário.");return}
+if(partida&&!partida.finalizada){alert("Termine a partida atual primeiro.");return}
+partida={
+adversario,minuto:0,g1:0,g2:0,finalizada:false,
+chutes1:0,chutes2:0,noGol1:0,noGol2:0,esc1:0,esc2:0,
+posse1:50
+};
+document.getElementById("painelPartida").style.display="block";
+document.getElementById("nomeAdversario").textContent=adversario.toUpperCase();
+document.getElementById("eventos").innerHTML="A bola vai rolar! O Atlético entra em campo.";
+document.getElementById("pausar").textContent="Pausar";
+document.getElementById("gols").textContent="0 × 0";
+document.getElementById("minuto").textContent="0'";
+document.getElementById("barraTempo").style.width="0%";
+document.getElementById("finalizacoes").textContent="0";
+document.getElementById("noGol").textContent="0";
+document.getElementById("escanteios").textContent="0";
+montarCampo();
+pausada=false;
+clearInterval(intervalo);
+intervalo=setInterval(tick,900);
+}
+
+function montarCampo(){
+let area=document.getElementById("jogadoresCampo");
+area.innerHTML="";
+let titulares=carreira.elenco.slice(0,11);
+for(let i=0;i<22;i++){
+let casa=i<11;
+let jogador=casa?titulares[i]:null;
+let el=document.createElement("div");
+el.className="jogador "+(casa?"casa":"fora");
+el.textContent=jogador?(i+1):((i-10));
+el.title=jogador?jogador.nome:"Jogador adversário";
+el.id="jog"+i;
+let x=casa?20+(i%3)*12:20+(i%3)*12;
+let y=casa?12+Math.floor(i/3)*17:55+Math.floor((i-11)/3)*12;
+el.style.left=x+"%";el.style.top=y+"%";
+area.appendChild(el);
+}
+}
+
+function tick(){
+if(!partida||partida.finalizada||pausada)return;
+partida.minuto+=3;
+if(partida.minuto>90)partida.minuto=90;
+document.getElementById("minuto").textContent=partida.minuto+"'";
+document.getElementById("barraTempo").style.width=partida.minuto+"%";
+let ataque=Math.random();
+let lado=ataque<.5?1:2;
+partida.posse1=Math.max(25,Math.min(75,partida.posse1+(Math.random()*10-5)));
+document.getElementById("posse").textContent=Math.round(partida.posse1)+"%";
+moverJogadores(lado);
+if(Math.random()<.48){
+if(lado===1)partida.chutes1++;else partida.chutes2++;
+if(Math.random()<.55){
+if(lado===1)partida.noGol1++;else partida.noGol2++;
+if(Math.random()<.24){
+if(lado===1)partida.g1++;else partida.g2++;
+narrar("⚽ GOOOOOL! "+(lado===1?"Atlético-MG":"Adversário")+" balança as redes!");
+}else{
+narrar("Boa defesa do goleiro! Quase saiu o gol.");
+}
+}else{
+narrar("Finalização para fora! O ataque não aproveitou.");
+}
+}
+if(Math.random()<.12){
+if(lado===1)partida.esc1++;else partida.esc2++;
+narrar("Cobrança de escanteio.");
+}
+document.getElementById("gols").textContent=partida.g1+" × "+partida.g2;
+document.getElementById("finalizacoes").textContent=partida.chutes1+partida.chutes2;
+document.getElementById("noGol").textContent=partida.noGol1+partida.noGol2;
+document.getElementById("escanteios").textContent=partida.esc1+partida.esc2;
+if(partida.minuto>=90)finalizarAutomaticamente();
+}
+
+function moverJogadores(lado){
+for(let i=0;i<22;i++){
+let el=document.getElementById("jog"+i);
+if(!el)continue;
+let x=10+Math.random()*75;
+let y=5+Math.random()*85;
+el.style.left=x+"%";
+el.style.top=y+"%";
+}
+let bola=document.getElementById("bola");
+bola.style.left=(lado===1?15+Math.random()*35:50+Math.random()*35)+"%";
+bola.style.top=(15+Math.random()*70)+"%";
+}
+
+function narrar(msg){
+let area=document.getElementById("eventos");
+area.innerHTML="<div>"+partida.minuto+"' — "+msg+"</div>"+area.innerHTML;
+}
+
+function pausarPartida(){
+if(!partida||partida.finalizada)return;
+pausada=!pausada;
+document.getElementById("pausar").textContent=pausada?"Continuar":"Pausar";
+}
+
+function finalizarAutomaticamente(){
+if(!partida||partida.finalizada)return;
+partida.finalizada=true;
+clearInterval(intervalo);
+let nome=partida.adversario;
+atualizarTabela("Atlético-MG",nome,partida.g1,partida.g2);
+carreira.partidas++;
+if(partida.g1>partida.g2)carreira.orcamento+=1;
+narrar("🏁 Fim de jogo! Resultado: Atlético-MG "+partida.g1+" × "+partida.g2+" "+nome+".");
+document.getElementById("pausar").textContent="Partida encerrada";
+salvar();
+}
+
+function encerrarPartida(){
+if(!partida||partida.finalizada)return;
+if(!confirm("Deseja encerrar a partida agora?"))return;
+finalizarAutomaticamente();
+}
+
+function novaTemporada(){
+if(!confirm("Avançar para a próxima temporada?"))return;
+carreira.temporada++;
+carreira.tabela=clubes.map(nome=>({nome,pts:0,j:0,v:0,e:0,d:0,gp:0,gc:0}));
+document.getElementById("noticia").textContent="Uma nova temporada começou. Boa sorte!";
+salvar();
+alert("Temporada "+carreira.temporada+" iniciada!");
+}
+
+function reiniciar(){
+if(!confirm("Tem certeza que deseja apagar sua carreira e começar de novo?"))return;
+localStorage.removeItem("galoManagerCompleto");
+location.reload();
+}
+
+carregar();
+</script>
+</body>
+</html>
